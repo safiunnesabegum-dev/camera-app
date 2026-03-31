@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pro Camera</title>
+
+<style>
+body { margin:0; background:black; color:white; text-align:center; }
+
+video {
+ width:100%;
+ height:auto;
+}
+
+#controls {
+ position:fixed;
+ bottom:10px;
+ width:100%;
+}
+
+button, input, select {
+ padding:10px;
+ margin:5px;
+ border-radius:8px;
+}
+
+#recording {
+ position:fixed;
+ top:10px;
+ right:10px;
+ color:red;
+}
+</style>
+</head>
+
+<body>
+
+<div id="recording"></div>
+
+<video id="video" autoplay playsinline></video>
+
+<div id="controls">
+<button onclick="switchCamera()">🔄</button>
+<button onclick="takePhoto()">📸</button>
+<button onclick="startRecording()">🎬 Start</button>
+<button onclick="stopRecording()">⏹️ Stop</button>
+<br>
+
+<label>Zoom</label>
+<input type="range" min="1" max="3" step="0.1" value="1" id="zoom">
+
+<br>
+
+<select id="filter">
+<option value="none">Normal</option>
+<option value="grayscale(1)">B&W</option>
+<option value="sepia(1)">Sepia</option>
+<option value="contrast(2)">Contrast</option>
+<option value="brightness(1.5)">Bright</option>
+</select>
+</div>
+
+<canvas id="canvas" style="display:none;"></canvas>
+
+<script>
+let video = document.getElementById("video");
+let canvas = document.getElementById("canvas");
+let ctx = canvas.getContext("2d");
+
+let mediaRecorder;
+let recordedChunks = [];
+
+let currentFacing = "environment";
+
+// Start camera
+async function startCamera(){
+ let stream = await navigator.mediaDevices.getUserMedia({
+  video: {
+   facingMode: currentFacing,
+   width: { ideal: 1920 },
+   height: { ideal: 1080 }
+  },
+  audio: true
+ });
+
+ video.srcObject = stream;
+ window.stream = stream;
+}
+
+// Switch camera
+function switchCamera(){
+ currentFacing = currentFacing === "user" ? "environment" : "user";
+ startCamera();
+}
+
+// Take photo
+function takePhoto(){
+ canvas.width = video.videoWidth;
+ canvas.height = video.videoHeight;
+
+ ctx.filter = document.getElementById("filter").value;
+ ctx.drawImage(video, 0, 0);
+
+ let img = canvas.toDataURL("image/png");
+
+ let a = document.createElement("a");
+ a.href = img;
+ a.download = "photo.png";
+ a.click();
+}
+
+// Start recording
+function startRecording(){
+ recordedChunks = [];
+
+ mediaRecorder = new MediaRecorder(window.stream);
+
+ mediaRecorder.ondataavailable = e => {
+  if(e.data.size > 0) recordedChunks.push(e.data);
+ };
+
+ mediaRecorder.onstop = saveVideo;
+
+ mediaRecorder.start();
+
+ document.getElementById("recording").innerText = "🔴 Recording";
+}
+
+// Stop recording
+function stopRecording(){
+ mediaRecorder.stop();
+ document.getElementById("recording").innerText = "";
+}
+
+// Save video
+function saveVideo(){
+ let blob = new Blob(recordedChunks, { type: "video/webm" });
+ let url = URL.createObjectURL(blob);
+
+ let a = document.createElement("a");
+ a.href = url;
+ a.download = "video.webm";
+ a.click();
+}
+
+// Zoom
+document.getElementById("zoom").addEventListener("input", (e)=>{
+ video.style.transform = "scale(" + e.target.value + ")";
+});
+
+// Filters
+document.getElementById("filter").addEventListener("change",(e)=>{
+ video.style.filter = e.target.value;
+});
+
+// Start
+startCamera();
+</script>
+
+</body>
+</html><!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pro Camera</title>
+
+<style>
+body { margin:0; background:black; color:white; text-align:center; }
+
+video {
+ width:100%;
+ height:auto;
+}
+
+#controls {
+ position:fixed;
+ bottom:10px;
+ width:100%;
+}
+
+button, input, select {
+ padding:10px;
+ margin:5px;
+ border-radius:8px;
+}
+
+#recording {
+ position:fixed;
+ top:10px;
+ right:10px;
+ color:red;
+}
+</style>
+</head>
+
+<body>
+
+<div id="recording"></div>
+
+<video id="video" autoplay playsinline></video>
+
+<div id="controls">
+<button onclick="switchCamera()">🔄</button>
+<button onclick="takePhoto()">📸</button>
+<button onclick="startRecording()">🎬 Start</button>
+<button onclick="stopRecording()">⏹️ Stop</button>
+<br>
+
+<label>Zoom</label>
+<input type="range" min="1" max="3" step="0.1" value="1" id="zoom">
+
+<br>
+
+<select id="filter">
+<option value="none">Normal</option>
+<option value="grayscale(1)">B&W</option>
+<option value="sepia(1)">Sepia</option>
+<option value="contrast(2)">Contrast</option>
+<option value="brightness(1.5)">Bright</option>
+</select>
+</div>
+
+<canvas id="canvas" style="display:none;"></canvas>
+
+<script>
+let video = document.getElementById("video");
+let canvas = document.getElementById("canvas");
+let ctx = canvas.getContext("2d");
+
+let mediaRecorder;
+let recordedChunks = [];
+
+let currentFacing = "environment";
+
+// Start camera
+async function startCamera(){
+ let stream = await navigator.mediaDevices.getUserMedia({
+  video: {
+   facingMode: currentFacing,
+   width: { ideal: 1920 },
+   height: { ideal: 1080 }
+  },
+  audio: true
+ });
+
+ video.srcObject = stream;
+ window.stream = stream;
+}
+
+// Switch camera
+function switchCamera(){
+ currentFacing = currentFacing === "user" ? "environment" : "user";
+ startCamera();
+}
+
+// Take photo
+function takePhoto(){
+ canvas.width = video.videoWidth;
+ canvas.height = video.videoHeight;
+
+ ctx.filter = document.getElementById("filter").value;
+ ctx.drawImage(video, 0, 0);
+
+ let img = canvas.toDataURL("image/png");
+
+ let a = document.createElement("a");
+ a.href = img;
+ a.download = "photo.png";
+ a.click();
+}
+
+// Start recording
+function startRecording(){
+ recordedChunks = [];
+
+ mediaRecorder = new MediaRecorder(window.stream);
+
+ mediaRecorder.ondataavailable = e => {
+  if(e.data.size > 0) recordedChunks.push(e.data);
+ };
+
+ mediaRecorder.onstop = saveVideo;
+
+ mediaRecorder.start();
+
+ document.getElementById("recording").innerText = "🔴 Recording";
+}
+
+// Stop recording
+function stopRecording(){
+ mediaRecorder.stop();
+ document.getElementById("recording").innerText = "";
+}
+
+// Save video
+function saveVideo(){
+ let blob = new Blob(recordedChunks, { type: "video/webm" });
+ let url = URL.createObjectURL(blob);
+
+ let a = document.createElement("a");
+ a.href = url;
+ a.download = "video.webm";
+ a.click();
+}
+
+// Zoom
+document.getElementById("zoom").addEventListener("input", (e)=>{
+ video.style.transform = "scale(" + e.target.value + ")";
+});
+
+// Filters
+document.getElementById("filter").addEventListener("change",(e)=>{
+ video.style.filter = e.target.value;
+});
+
+// Start
+startCamera();
+</script>
+
+</body>
+</html>
